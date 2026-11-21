@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeSphere — Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="dispatch-strip">
+    <div class="ds-left">
+      <span class="pulse-dot"></span>
+      <span class="ds-status">SYSTEM ONLINE</span>
+      <span id="clock"></span>
+    </div>
+    <div class="ds-right">
+      <span id="sessionUser"></span>
+    </div>
+  </div>
+
+  <div class="topnav">
+    <a href="index.html" class="brand" style="text-decoration:none;"><span class="brand-mark"></span>SafeSphere</a>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Log out</button>
+  </div>
+
+  <div class="tabbar">
+    <button class="tab-btn active" data-view="report" onclick="showView('report')">Report emergency</button>
+    <button class="tab-btn" data-view="assistant" onclick="showView('assistant')">AI safety assistant</button>
+    <button class="tab-btn" data-view="contacts" onclick="showView('contacts')">Emergency contacts</button>
+    <button class="tab-btn" data-view="history" onclick="showView('history')">Report history</button>
+    <button class="tab-btn" data-view="profile" onclick="showView('profile')">Profile</button>
+  </div>
+
+  <div class="main">
+
+    <!-- ============ Report Emergency ============ -->
+    <div id="view-report" class="view active">
+      <div class="panel">
+        <h2 class="panel-title">Report an emergency</h2>
+        <p class="panel-sub">Fill this in as accurately as you can. A responder reviews every report.</p>
+
+        <div id="reportMsg" class="form-msg"></div>
+
+        <form onsubmit="return submitReport(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label for="rType">Emergency type</label>
+              <select id="rType" required>
+                <option value="">Select type</option>
+                <option>Fire</option>
+                <option>Medical</option>
+                <option>Crime / Violence</option>
+                <option>Natural disaster</option>
+                <option>Road accident</option>
+                <option>Missing person</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rSeverity">Severity</label>
+              <select id="rSeverity" required>
+                <option value="critical">Critical — life-threatening</option>
+                <option value="moderate">Moderate — needs urgent help</option>
+                <option value="low">Low — non-urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rLocation">Location</label>
+            <input id="rLocation" type="text" required placeholder="Street, area, landmark, or coordinates">
+          </div>
+          <div class="field">
+            <label for="rDesc">Description</label>
+            <textarea id="rDesc" required placeholder="What's happening, how many people involved, anything responders should know"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit report</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ AI Safety Assistant ============ -->
+    <div id="view-assistant" class="view">
+      <div class="panel">
+        <h2 class="panel-title">AI safety assistant</h2>
+        <p class="panel-sub">Rule-based guidance for common emergencies. Not a substitute for calling emergency services.</p>
+
+        <div class="quick-chips">
+          <span class="chip" onclick="askAssistant('There is a fire')">Fire</span>
+          <span class="chip" onclick="askAssistant('Someone is having a medical emergency')">Medical</span>
+          <span class="chip" onclick="askAssistant('I am witnessing a crime')">Crime</span>
+          <span class="chip" onclick="askAssistant('There is an earthquake')">Earthquake</span>
+          <span class="chip" onclick="askAssistant('There is flooding')">Flood</span>
+          <span class="chip" onclick="askAssistant('There has been a road accident')">Road accident</span>
+        </div>
+
+        <div id="chatWindow" class="chat-window"></div>
+
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="Describe the situation..." onkeydown="if(event.key==='Enter'){sendChat();}">
+          <button class="btn btn-primary" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Emergency Contacts ============ -->
+    <div id="view-contacts" class="view">
+      <div class="panel">
+        <h2 class="panel-title">Emergency contacts</h2>
+        <p class="panel-sub">Tap to call. Numbers shown are Bangladesh national emergency lines.</p>
+        <div class="grid-4">
+          <a class="panic-btn" href="tel:999">
+            <span class="pb-icon">🚨</span>
+            <span class="pb-label">National emergency</span>
+            <span class="pb-number">999</span>
+          </a>
+          <a class="panic-btn" href="tel:999">
+            <span class="pb-icon">🚓</span>
+            <span class="pb-label">Police</span>
+            <span class="pb-number">999</span>
+          </a>
+          <a class="panic-btn" href="tel:16163">
+            <span class="pb-icon">🚒</span>
+            <span class="pb-label">Fire service</span>
+            <span class="pb-number">16163</span>
+          </a>
+          <a class="panic-btn" href="tel:999">
+            <span class="pb-icon">🚑</span>
+            <span class="pb-label">Ambulance</span>
+            <span class="pb-number">999</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Other helplines</h2>
+        <div class="grid-2 mt-16">
+          <div class="report-card" data-severity="low">
+            <div class="report-type">National Helpline for Violence Against Women & Children</div>
+            <div class="report-meta"><span>109</span></div>
+          </div>
+          <div class="report-card" data-severity="low">
+            <div class="report-type">Fire Service & Civil Defence</div>
+            <div class="report-meta"><span>16163</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Report History ============ -->
+    <div id="view-history" class="view">
+      <div class="panel">
+        <h2 class="panel-title">Your report history</h2>
+        <p class="panel-sub">Every emergency you've submitted, and its current status.</p>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- ============ Profile ============ -->
+    <div id="view-profile" class="view">
+      <div class="panel">
+        <h2 class="panel-title">Your profile</h2>
+        <p class="panel-sub">Keep this current — responders may use it to reach you.</p>
+
+        <div id="profileMsg" class="form-msg"></div>
+
+        <form onsubmit="return saveProfile(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label for="pName">Full name</label>
+              <input id="pName" type="text" required>
+            </div>
+            <div class="field">
+              <label for="pPhone">Phone number</label>
+              <input id="pPhone" type="tel" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pEmail">Email</label>
+            <input id="pEmail" type="email" disabled>
+          </div>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/assistant.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeSphere — Emergency Response System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand-mark"></div>
+      <h1>SafeSphere</h1>
+      <p>Report emergencies. Get guidance. Stay safe.</p>
+    </div>
+
+    <div class="auth-toggle">
+      <button id="toggleLogin" class="active" onclick="showForm('login')">Log in</button>
+      <button id="toggleRegister" onclick="showForm('register')">Register</button>
+    </div>
+
+    <div id="loginMsg" class="form-msg"></div>
+
+    <!-- Login -->
+    <form id="loginForm" class="auth-form active" onsubmit="return handleLogin(event)">
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <!-- Register -->
+    <form id="registerForm" class="auth-form" onsubmit="return handleRegister(event)">
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input id="regName" type="text" required placeholder="Jane Doe">
+      </div>
+      <div class="field">
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="regPhone">Phone number</label>
+        <input id="regPhone" type="tel" required placeholder="+880 1XXX-XXXXXX">
+      </div>
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input id="regPassword" type="password" required minlength="4" placeholder="At least 4 characters">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <div class="demo-hint">
+      Demo admin — admin@safesphere.io / admin123<br>
+      Data is stored only in this browser (localStorage).
+    </div>
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script>
+  // If already logged in, go straight to the right dashboard.
+  (function () {
+    const session = SS.getSession();
+    if (session) {
+      window.location.href = session.role === 'admin' ? 'admin.html' : 'dashboard.html';
+    }
+  })();
+
+  function showForm(which) {
+    document.getElementById('toggleLogin').classList.toggle('active', which === 'login');
+    document.getElementById('toggleRegister').classList.toggle('active', which === 'register');
+    document.getElementById('loginForm').classList.toggle('active', which === 'login');
+    document.getElementById('registerForm').classList.toggle('active', which === 'register');
+    hideMsg();
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('loginMsg');
+    el.textContent = text;
+    el.className = 'form-msg show ' + type;
+  }
+  function hideMsg() {
+    const el = document.getElementById('loginMsg');
+    el.className = 'form-msg';
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const result = SS.login(email, password);
+    if (!result.ok) {
+      showMsg(result.error, 'error');
+      return false;
+    }
+    window.location.href = result.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+    return false;
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    const result = SS.registerUser({ name, email, phone, password });
+    if (!result.ok) {
+      showForm('register');
+      showMsg(result.error, 'error');
+      return false;
+    }
+    SS.setSession(result.user);
+    window.location.href = 'dashboard.html';
+    return false;
+  }
+</script>
+</body>
+</html>

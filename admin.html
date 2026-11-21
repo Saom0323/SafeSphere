@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeSphere — Admin Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="dispatch-strip">
+    <div class="ds-left">
+      <span class="pulse-dot"></span>
+      <span class="ds-status">DISPATCH CONSOLE — ONLINE</span>
+      <span id="clock"></span>
+    </div>
+    <div class="ds-right">
+      <span id="sessionUser"></span>
+    </div>
+  </div>
+
+  <div class="topnav">
+    <a href="index.html" class="brand" style="text-decoration:none;"><span class="brand-mark"></span>SafeSphere <span class="small text-dim">/ admin</span></a>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Log out</button>
+  </div>
+
+  <div class="main" style="max-width: 1100px;">
+
+    <div class="grid-4 mt-16">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total reports</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statPending">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statProgress">0</div>
+        <div class="stat-label">In progress</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statResolved">0</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <div class="panel mt-16">
+      <h2 class="panel-title">All emergency reports</h2>
+      <p class="panel-sub">Update status as reports are actioned and closed.</p>
+
+      <div class="filter-bar">
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in-progress">In progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select id="filterSeverity" onchange="renderTable()">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option>
+          <option value="moderate">Moderate</option>
+          <option value="low">Low</option>
+        </select>
+        <input id="filterSearch" type="text" placeholder="Search location or reporter..." oninput="renderTable()">
+      </div>
+
+      <div id="tableWrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
